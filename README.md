@@ -1,4 +1,3 @@
-<img width="2559" height="1098" alt="image" src="https://github.com/user-attachments/assets/5344df43-1913-4599-bc64-0dcce457286f" /># Sentio — платформа мониторинга IoT-датчиков
 
 **Sentio** (от лат. «чувствую») — учебная платформа мониторинга датчиков: веб-сайт,
 C++-сервис телеметрии и Go-бэкенд с PostgreSQL.
