@@ -1,0 +1,12 @@
+# Build artifacts
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Local env
+.env
+.env.local
+
+# Test/scratch
+*.log

@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: iot
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d iot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  go-service:
+    build: ./go-service
+    environment:
+      PORT: "8080"
+      PG_CONN: "postgres://postgres:postgres@postgres:5432/iot?sslmode=disable"
+      JWT_SECRET: "dev-secret-change-me"
+      CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:5173"
+      # Миграции применяются и при старте сервиса — это помогает, когда
+      # объём PostgreSQL уже существовал и /docker-entrypoint-initdb.d
+      # не сработал (новые файлы появятся сами).
+      MIGRATIONS_DIR: "/app/db/migrations"
+    volumes:
+      - ./db/migrations:/app/db/migrations:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  cpp-service:
+    build: ./cpp-service
+    environment:
+      PORT: "8081"
+      PG_CONN: "host=postgres port=5432 dbname=iot user=postgres password=postgres sslmode=disable"
+      JWT_SECRET: "dev-secret-change-me"
+      # "*" additionally allows the proxied preview host; localhost:3000 is
+      # always accepted for direct connections.
+      WS_ALLOWED_ORIGINS: "*"
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      VITE_API_URL: "http://localhost:8080"
+      VITE_WS_URL: "ws://localhost:8081"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - go-service
+      - cpp-service
+
+  # Симулятор датчиков: раз в ~1.5 с отправляет показания в C++-сервис,
+  # чтобы графики и оповещения работали в реальном времени.
+  simulator:
+    build: ./go-service
+    command: ["simulator"]
+    environment:
+      PG_CONN: "postgres://postgres:postgres@postgres:5432/iot?sslmode=disable"
+      CPP_INGEST_URL: "http://cpp-service:8081"
+      SIMULATOR_INTERVAL: "1500ms"
+      SIMULATOR_ENABLED: "true"
+      SIMULATOR_REFRESH: "10s"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      cpp-service:
+        condition: service_started
+
+volumes:
+  pgdata:
