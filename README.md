@@ -1,4 +1,4 @@
-# Sentio — платформа мониторинга IoT-датчиков
+<img width="2559" height="1098" alt="image" src="https://github.com/user-attachments/assets/5344df43-1913-4599-bc64-0dcce457286f" /># Sentio — платформа мониторинга IoT-датчиков
 
 **Sentio** (от лат. «чувствую») — учебная платформа мониторинга датчиков: веб-сайт,
 C++-сервис телеметрии и Go-бэкенд с PostgreSQL.
@@ -28,6 +28,8 @@ C++-сервис телеметрии и Go-бэкенд с PostgreSQL.
   1.5 с отправляет правдоподобные показания всех 40 датчиков в C++-сервис
   (`POST /ingest`). Так телеметрия и график в реальном времени работают «из коробки»
   без настоящих устройств. Отключается переменной `SIMULATOR_ENABLED=false`.
+  
+<img width="2559" height="1098" alt="image" src="https://github.com/user-attachments/assets/3e6ff768-c137-49f0-a42a-16139544fa6e" />
 
 ## Стек
 
